@@ -36,6 +36,7 @@ linkedin_Profile.pdf
 # fetching service; the .env holding it must never be committed.
 .env
 .env.*
+!.env.example
 
 # Personal photos and signatures
 *.jpg
@@ -126,3 +127,7 @@ company_research/*.json
 cv/main.tex
 tools/bin/
 job_scraper/recent_results.json
+exports/
+web/.next/
+web/next-env.d.ts
+web/tsconfig.tsbuildinfo

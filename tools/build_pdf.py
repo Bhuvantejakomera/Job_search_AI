@@ -38,7 +38,10 @@ def compile_tex(tex_path: Path, compiler: str) -> Path | None:
         return None
 
     work_dir = tex_path.parent
-    rel_path = tex_path.relative_to(ROOT)
+    try:
+        rel_path = tex_path.relative_to(ROOT)
+    except ValueError:
+        rel_path = tex_path
     print(f"--> Compiling {rel_path}...")
 
     cmd = [compiler, tex_path.name]
@@ -66,7 +69,11 @@ def compile_tex(tex_path: Path, compiler: str) -> Path | None:
         pass
 
     size_kb = pdf_path.stat().st_size / 1024
-    print(f"✓ Generated: {pdf_path.relative_to(ROOT)}{pages_info} [{size_kb:.1f} KB]")
+    try:
+        rel_pdf = pdf_path.relative_to(ROOT)
+    except ValueError:
+        rel_pdf = pdf_path
+    print(f"✓ Generated: {rel_pdf}{pages_info} [{size_kb:.1f} KB]")
 
     # Check if this matches an application folder and copy it there
     match_company = tex_path.stem.replace("main_", "").replace("cover_", "")

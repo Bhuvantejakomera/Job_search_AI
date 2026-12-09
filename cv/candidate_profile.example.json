@@ -1,0 +1,185 @@
+{
+  "identity": {
+    "name": "YOUR FULL NAME",
+    "phone": "+91-9000000000",
+    "email": "your.email@example.com",
+    "linkedin_label": "linkedin.com/in/your-profile",
+    "linkedin_url": "https://www.linkedin.com/in/your-profile",
+    "github_label": "github.com/your-username",
+    "github_url": "https://github.com/your-username"
+  },
+  "degree_headline": "AI/ML Graduate targeting Machine Learning and Generative AI roles",
+  "cert_highlight": "Experienced in shipping reproducible Python and cloud-ready AI systems.",
+  "education": [
+    ["M.Tech in AI \\& ML", "Example Institute of Technology", "Example University", "2027", "8.90 / 10", "Full-time"],
+    ["B.Tech in Computer Science", "Example Engineering College", "Example University", "2024", "8.20 / 10", "Full-time"],
+    ["Class 12th (Higher Secondary)", "Example Junior College", "State Board", "2020", "90.0\\%", "Full-time"],
+    ["Class 10th (Secondary)", "Example High School", "State Board", "2018", "95.0\\%", "Full-time"]
+  ],
+  "skill_groups": {
+    "genai": [
+      "Generative AI \\& LLMs",
+      "RAG, LLM Evaluation, Transformers, Hugging Face, Ollama, Prompt Engineering, Embeddings"
+    ],
+    "ml": [
+      "Machine Learning \\& AI",
+      "PyTorch, Scikit-learn, Deep Learning, NLP, Computer Vision, OpenCV"
+    ],
+    "ir": [
+      "Information Retrieval",
+      "FAISS, Dense Vector Retrieval, Re-ranking, Hybrid Search"
+    ],
+    "rl": [
+      "Reinforcement Learning",
+      "PPO, SAC, Gymnasium, Stable-Baselines3"
+    ],
+    "languages": [
+      "Programming Languages",
+      "Python, SQL, TypeScript, JavaScript, C++, Bash"
+    ],
+    "datascience": [
+      "Data Science \\& Analytics",
+      "Pandas, NumPy, Matplotlib, Power BI, Tableau, ROUGE, BERTScore"
+    ],
+    "web": [
+      "Full-Stack \\& Web Frameworks",
+      "FastAPI, Django, Next.js, React, Node.js, REST APIs"
+    ],
+    "security": [
+      "AI Security \\& Governance",
+      "OWASP Top 10, Prompt Injection Defense, Adversarial Testing"
+    ],
+    "deploy": [
+      "Deployment \\& Tools",
+      "Docker, Git, GitHub, Linux CLI, Gradio, Cloud Basics"
+    ],
+    "databases": [
+      "Databases",
+      "PostgreSQL, MySQL, SQLAlchemy"
+    ]
+  },
+  "core_internships": ["ai_research_intern", "data_intern", "software_intern"],
+  "internships": {
+    "ai_research_intern": {
+      "title": "AI / ML Research Intern",
+      "date": "MAY 2025 - JUL 2025",
+      "org": "Example AI Research Lab",
+      "keywords": ["rag", "llm", "retrieval", "evaluation", "prompt", "nlp", "research", "ai", "genai"],
+      "bullets": [
+        "Designed and benchmarked a Retrieval-Augmented Generation (RAG) question-answering pipeline using dense embeddings and open-weight LLMs.",
+        "Built automated evaluation harnesses to track groundedness, latency, and retrieval precision across test datasets."
+      ]
+    },
+    "data_intern": {
+      "title": "Data Analytics Intern",
+      "date": "2024",
+      "org": "Example Analytics Pvt. Ltd.",
+      "keywords": ["python", "sql", "data", "analytics", "dashboard", "visualization", "pandas", "power bi", "eda"],
+      "bullets": [
+        "Performed data cleaning, feature engineering, and exploratory analysis using Python, Pandas, and SQL.",
+        "Built interactive KPI dashboards to surface weekly operational metrics for product stakeholders."
+      ]
+    },
+    "software_intern": {
+      "title": "Software Engineering Intern",
+      "date": "2023",
+      "org": "Example Software Labs",
+      "keywords": ["full stack", "web", "javascript", "python", "sql", "backend", "api", "fastapi", "react"],
+      "bullets": [
+        "Implemented REST API endpoints and database models backing an internal workflow web application.",
+        "Added automated unit tests and improved query latency across core reporting endpoints."
+      ]
+    }
+  },
+  "mutually_exclusive_projects": [],
+  "projects": {
+    "rag_eval": {
+      "title": "Open-Domain RAG Evaluation Benchmark",
+      "date": "2026",
+      "keywords": ["rag", "llm", "genai", "faiss", "vector", "embedding", "ollama", "evaluation", "prompt", "python", "rerank"],
+      "bullets": [
+        "Engineered an end-to-end RAG evaluation harness using \\textbf{Python, FAISS, Ollama, and dense embeddings} over 10k+ benchmark queries.",
+        "Implemented hybrid retrieval with cross-encoder re-ranking and automated LLM-as-a-Judge groundedness scoring.",
+        "Built a CLI dashboard to inspect retrieval hit rate, MRR, and token-level F1 metrics per experiment.",
+        "Reduced retrieval failure cases through structured prompt templates and query rewriting."
+      ]
+    },
+    "vision_pipeline": {
+      "title": "Multimodal Vision-Language Report Generator",
+      "date": "2025",
+      "keywords": ["pytorch", "vision", "vit", "transformer", "multimodal", "opencv", "gradio", "deep learning", "nlp"],
+      "bullets": [
+        "Trained a multimodal image-to-text pipeline in \\textbf{PyTorch} pairing a \\textbf{Vision Transformer (ViT)} encoder with a transformer decoder.",
+        "Evaluated generated outputs using \\textbf{BLEU, ROUGE-L, and BERTScore} across multi-label classification targets.",
+        "Deployed an interactive inference demo using \\textbf{Gradio} for real-time qualitative inspection.",
+        "Structured reproducible training configs and checkpoint validation scripts for GPU experiments."
+      ]
+    },
+    "rl_control": {
+      "title": "Reinforcement Learning Resource Optimization",
+      "date": "2025",
+      "keywords": ["reinforcement learning", "rl", "ppo", "sac", "gymnasium", "stable-baselines3", "reward", "simulation", "numpy"],
+      "bullets": [
+        "Built a custom simulation environment using \\textbf{Gymnasium, NumPy, and Stable-Baselines3}.",
+        "Designed a multi-objective reward function balancing resource efficiency against target output.",
+        "Trained and compared \\textbf{PPO} and \\textbf{SAC} agents using vectorized parallel environments.",
+        "Logged comparative reward curves and policy stability metrics across randomized scenarios."
+      ]
+    },
+    "fullstack_api": {
+      "title": "Full-Stack Analytics \\& Workflow Platform",
+      "date": "2024",
+      "keywords": ["fastapi", "django", "next.js", "react", "postgresql", "sql", "rest", "api", "full stack", "backend"],
+      "bullets": [
+        "Architected a full-stack web platform using \\textbf{FastAPI, Next.js (React), and PostgreSQL}.",
+        "Built modular REST APIs with structured validation, pagination, and role-based access control.",
+        "Optimized SQL queries and caching layers to keep dashboard response times under 150ms.",
+        "Containerized local development and automated test suites for reliable releases."
+      ]
+    }
+  },
+  "tracks": {
+    "genai": {
+      "skills": ["genai", "ml", "ir", "rl", "languages", "datascience", "deploy", "databases"],
+      "internships": ["ai_research_intern", "data_intern", "software_intern"],
+      "projects": ["rag_eval", "vision_pipeline", "rl_control", "fullstack_api"],
+      "summary_focus": "with hands-on experience developing Generative AI, RAG applications, Machine Learning models, and scalable Python workflows."
+    },
+    "rl": {
+      "skills": ["rl", "ml", "genai", "ir", "languages", "datascience", "deploy", "databases"],
+      "internships": ["ai_research_intern", "data_intern", "software_intern"],
+      "projects": ["rl_control", "rag_eval", "vision_pipeline", "fullstack_api"],
+      "summary_focus": "with hands-on experience in Reinforcement Learning (PPO, SAC), custom Gymnasium environments, and LLM evaluation pipelines."
+    },
+    "vision": {
+      "skills": ["ml", "genai", "ir", "rl", "languages", "datascience", "deploy", "databases"],
+      "internships": ["ai_research_intern", "data_intern", "software_intern"],
+      "projects": ["vision_pipeline", "rag_eval", "fullstack_api", "rl_control"],
+      "summary_focus": "with hands-on experience building PyTorch Vision Transformer pipelines, multimodal models, and Generative AI evaluation systems."
+    },
+    "fullstack": {
+      "skills": ["languages", "web", "databases", "genai", "ml", "deploy", "datascience", "ir"],
+      "internships": ["software_intern", "ai_research_intern", "data_intern"],
+      "projects": ["fullstack_api", "rag_eval", "vision_pipeline", "rl_control"],
+      "summary_focus": "with strong fundamentals in backend REST APIs, FastAPI/Django, Next.js (React), PostgreSQL, and AI application integration."
+    },
+    "security": {
+      "skills": ["security", "genai", "ml", "languages", "web", "databases", "deploy", "datascience"],
+      "internships": ["ai_research_intern", "software_intern", "data_intern"],
+      "projects": ["rag_eval", "vision_pipeline", "fullstack_api", "rl_control"],
+      "summary_focus": "with experience in AI governance, adversarial prompt testing, secure REST API design, and model evaluation."
+    },
+    "datascience": {
+      "skills": ["datascience", "ml", "genai", "databases", "languages", "ir", "rl", "deploy"],
+      "internships": ["data_intern", "ai_research_intern", "software_intern"],
+      "projects": ["rag_eval", "vision_pipeline", "rl_control", "fullstack_api"],
+      "summary_focus": "with hands-on experience in Python/SQL data analytics, predictive modeling, evaluation metrics, and BI dashboards."
+    }
+  },
+  "certifications": [
+    "Cloud Fundamentals Certification",
+    "Machine Learning Specialization",
+    "Data Analytics \\& Visualization"
+  ],
+  "languages": ["English"]
+}

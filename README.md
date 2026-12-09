@@ -1,11 +1,11 @@
 # Job Search AI
 
 <p align="center">
-  <a href="https://github.com/Bhuvantejakomera/Job_search_AI/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2A9D8F?style=flat" alt="MIT license"></a>
+  <a href="https://github.com/Bhuvantejakomera/Job_search_AI/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-MIT-2A9D8F?style=flat" alt="MIT license"></a>
   &nbsp;
-  <a href="https://deepmind.google/technologies/antigravity"><img src="https://img.shields.io/badge/Agent-Google_Antigravity-4285F4?style=flat&logo=google" alt="Google Antigravity"></a>
+  <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/Backend-FastAPI-009688?style=flat&logo=fastapi&logoColor=white" alt="FastAPI"></a>
   &nbsp;
-  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Agent-Claude_Code-D97706?style=flat" alt="Claude Code"></a>
+  <a href="https://nextjs.org"><img src="https://img.shields.io/badge/Frontend-Next.js_15-000000?style=flat&logo=nextdotjs&logoColor=white" alt="Next.js"></a>
   &nbsp;
   <a href="https://bun.sh"><img src="https://img.shields.io/badge/Runtime-Bun-fbf0df?style=flat&logo=bun&logoColor=black" alt="Bun"></a>
   &nbsp;
@@ -13,37 +13,40 @@
 </p>
 
 <p align="center">
-  An autonomous, agentic job search and application engine built for <b>Google Antigravity, Claude Code, Cursor, Codex, and the Terminal</b>.<br>
-  Search live job boards, evaluate role fit, tailor ATS-optimized resumes and cover letters in LaTeX, compile clean PDFs instantly, and prep for interviews.
+  A full-stack, agentic job discovery, recruiter outreach, and tailored 2-page LaTeX resume platform.<br>
+  Run it as a local <b>Next.js + FastAPI web dashboard</b>, from the <b>terminal</b>, or inside <b>Google Antigravity / Claude Code</b>.
 </p>
 
 <p align="center">
-  <a href="#core-capabilities"><b>Capabilities</b></a>
+  <a href="#features"><b>Features</b></a>
   &nbsp;&bull;&nbsp;
   <a href="#quick-start"><b>Quick Start</b></a>
   &nbsp;&bull;&nbsp;
-  <a href="#terminal-usage"><b>Terminal Usage</b></a>
+  <a href="#where-to-keep-your-resumes"><b>Where to Keep Resumes</b></a>
   &nbsp;&bull;&nbsp;
-  <a href="#agent-workflows"><b>Agent Workflows</b></a>
+  <a href="#api-keys--where-to-get-them"><b>API Keys &amp; Setup</b></a>
   &nbsp;&bull;&nbsp;
-  <a href="#command-reference"><b>Commands</b></a>
+  <a href="#how-to-use-the-dashboard"><b>Using the Dashboard</b></a>
+  &nbsp;&bull;&nbsp;
+  <a href="#terminal--ai-agent-usage"><b>Terminal &amp; AI Chat</b></a>
   &nbsp;&bull;&nbsp;
   <a href="#project-structure"><b>Structure</b></a>
   &nbsp;&bull;&nbsp;
-  <a href="#privacy--security"><b>Privacy & Security</b></a>
+  <a href="#privacy--security"><b>Privacy</b></a>
 </p>
 
 ---
 
-## Core Capabilities
+## Features
 
-- 🔍 **Live Multi-Portal Search:** Zero-login search across **LinkedIn** (`jobs-guest` endpoints), **Freehire** (aggregating 50+ ATS platforms like Greenhouse, Lever, Ashby, Workday), and **Indeed**.
-- 🎯 **Intelligent Fit Assessment:** Evaluates role requirements against your core tech stack, experience level, and personal deal-breakers before you spend time applying.
-- 📄 **ATS-Optimized Resumes & Cover Letters:** Generates tailored LaTeX source code (`moderncv` banking style and custom `cover.cls`) customized to the exact keywords of each job posting.
-- ⚡ **Instant PDF Compilation:** Integrated PDF builder (`tools/build_pdf.py`) utilizing standalone Tectonic or system TeX engines—**no heavy 5GB+ TeX distribution required**.
-- 🔄 **Deduplication & Pipeline Tracking:** Persistent deduplication prevents duplicate applications, while `job_search_tracker.csv` manages your active application funnel.
-- 🤝 **Automated Referral Discovery:** Auto-generates targeted LinkedIn recruiter and peer-search links for every promising job match.
-- 🎙️ **Stage-Specific Interview Preparation:** Generates STAR-method talking points, reverse-interview questions, and roleplay mock sessions based on your actual submitted application.
+- **Multi-Portal 48-Hour Job Sync:** Aggregates fresh AI/ML fresher, intern, and junior roles from **LinkedIn**, **Freehire** (50+ ATS platforms including Greenhouse, Lever, Ashby, Workday), **Google Jobs via SerpAPI** (Indeed, Naukri, Internshala, Glassdoor, Foundit), plus **Remotive, Himalayas, Jobicy, and RemoteOK** — automatically deduplicated.
+- **Active Feed vs. My Applications + 5-Day Expiry:** Stale unapplied listings automatically expire after 5 days. Clicking **Applied** (or marking Interview / Offer) moves a job to your separate **My Applications** tab and protects it from auto-expiry.
+- **On-Demand JD Viewer:** Click **View JD** on any row to fetch and inspect the exact live job description and matched skills — fetched only on click and cached locally (`0` SerpAPI credits).
+- **Custom 2-Page Tailored Resume Generator:** One-click **Generate Resume** builds a clean, ATS-safe, strictly 2-page PDF (Deep Navy + Roboto LaTeX layout) tailored to the exact job description using your verified resume facts and optional local **Ollama** rewriting, compiled via standalone **Tectonic**.
+- **Credit-Wise Recruiter / Contact Fetcher:** Never calls any contact API during scraping. Clicking **Fetch** on a row finds up to 5 Recruiters, TA/HR, Engineering Managers, ML Leads, or Senior AI/ML Engineers:
+  - Uses **SerpAPI** first (1 credit per unique company, cached permanently so repeat jobs at the same company cost `0` credits).
+  - Automatically falls back to **Hunter.io Domain Search** **only** when SerpAPI credits are exhausted (or when `SERPAPI_KEY` is unset).
+- **Live CSV + Formatted Excel Export (+ Optional Google Sheets):** Syncs `job_search_tracker.csv` to a formatted two-tab Excel workbook (`exports/aiml_fresher_jobs.xlsx` with `Jobs` + `Contacts` tabs) downloadable right from the dashboard.
 
 ---
 
@@ -52,203 +55,224 @@
 ### 1. Prerequisites
 
 | Tool | Purpose | Installation |
-|---|---|---|
-| **Python 3.9+** | State management, deduplication, and PDF build tools | Pre-installed on macOS/Linux |
-| **[Bun](https://bun.sh)** | Fast TypeScript runtime for portal search CLIs | `curl -fsSL https://bun.sh/install \| bash` |
-| **Agent CLI** *(Optional)* | For conversational autonomous workflows | [Google Antigravity](https://deepmind.google/technologies/antigravity) or [Claude Code](https://claude.com/claude-code) |
+| :--- | :--- | :--- |
+| **Python 3.9+** | FastAPI backend, sheet sync, scraper orchestration, PDF tools | Pre-installed on macOS/Linux (`python3 --version`) |
+| **[Bun](https://bun.sh)** | Runs the Next.js frontend and portal search CLIs | `curl -fsSL https://bun.sh/install \| bash` |
+| **Tectonic** *(auto-handled)* | Fast standalone LaTeX-to-PDF compiler (no 5 GB TeX Live install needed) | Installed automatically or via `brew install tectonic` / Tectonic release binary |
+| **[Ollama](https://ollama.com)** *(Optional)* | Local LLM resume bullet tailoring (falls back to deterministic JD keyword tailoring if offline) | Install Ollama, then `ollama pull qwen2.5:14b` (or `qwen3:8b`) |
 
-### 2. Clone the Repository
+### 2. Clone & Install Dependencies
 
 ```bash
 git clone https://github.com/Bhuvantejakomera/Job_search_AI.git
 cd Job_search_AI
+
+# Install Python backend & utility dependencies
+python3 -m pip install -r requirements.txt
+
+# Install portal search CLI dependencies (LinkedIn, Freehire, Indeed, etc.)
+python3 tools/install_portal_clis.py
+
+# Install Next.js dashboard dependencies
+cd web && bun install && cd ..
 ```
 
-### 3. Configure Your Profile
+### 3. Configure `.env` & Your Resume Profile
 
-You can configure your candidate background in one of two ways:
+```bash
+# 1. Create your private .env file from the template (never commit .env!)
+cp .env.example .env
 
-- **Interactive Setup (Agent Mode):** In Antigravity or Claude Code chat, type `/setup` to import an existing CV or complete a guided onboarding interview.
-- **Manual Setup:** Fill in your details in [`CLAUDE.md`](CLAUDE.md) and [`.claude/skills/job-application-assistant/01-candidate-profile.md`](.claude/skills/job-application-assistant/01-candidate-profile.md). Replace the `[PLACEHOLDER]` tokens with your identity, education, experience, technical skills, and target preferences.
+# 2. Create your private candidate profile for the 2-page resume generator
+cp cv/candidate_profile.example.json documents/cv/candidate_profile.json
+```
+
+Fill in your API keys in `.env` (see [API Keys & Where to Get Them](#api-keys--where-to-get-them)) and your verified details in `documents/cv/candidate_profile.json` (see [Where to Keep Your Resumes](#where-to-keep-your-resumes)).
+
+### 4. Start the Dashboard (2 Terminals)
+
+**Terminal 1 — FastAPI Backend (`http://localhost:8000`):**
+```bash
+python3 -m uvicorn api.main:app --reload --port 8000
+```
+
+**Terminal 2 — Next.js Frontend (`http://localhost:3000`):**
+```bash
+cd web
+bun run dev
+```
+
+Open **`http://localhost:3000`** in your browser.
+
+> **Tip (macOS):** If `bun` isn't on your default `PATH`, run `~/.bun/bin/bun run dev`. If port `8000` says `Address already in use`, stop the old process first with `pkill -f "uvicorn api.main:app"`.
 
 ---
 
-## Terminal Usage
+## Where to Keep Your Resumes
 
-You can search live portals, compile LaTeX resumes, and manage job states directly in your terminal without opening an AI chat.
+All personal resume files stay **100% local and gitignored** so they are never accidentally pushed to GitHub.
 
-### 1. Search Live Jobs
+| Path | Gitignored? | What Goes Here |
+| :--- | :---: | :--- |
+| **`documents/cv/`** | Yes | **Drop all your existing resume PDFs here** (e.g. AI/ML resume, SDE resume, Data Science resume, Security resume). The multi-resume setup and generator read from this folder. |
+| **`documents/cv/candidate_profile.json`** | Yes | **Master structured profile** used by the dashboard's **Generate Resume** button (`tools/generate_resume.py`). Copy from [`cv/candidate_profile.example.json`](cv/candidate_profile.example.json) and replace the example identity, education, internships, projects, skills, certifications, and languages with your own verified facts — or let `/setup` in Antigravity / Claude Code build it from your PDFs in `documents/cv/`. |
+| **`cv/main.tex`** | Yes | Your canonical LaTeX master CV template used by the `/apply` AI chat workflow (copy from [`cv/main_example.tex`](cv/main_example.tex)). |
+| **`cv/main_<job_key>.tex` & `.pdf`** | Yes | Auto-generated, tailored 2-page resumes created when you click **Generate Resume** in the dashboard (or run `/apply`). |
+| **`documents/applications/`** | Yes | Archived per-application folders (`<company>_<role>/`) saved by `/apply` and `/interview`. |
 
-#### LinkedIn Search CLI (`linkedin-search`)
-Query LinkedIn's public job endpoints by role, experience keywords, and location:
-```bash
-# Search Generative AI junior/associate roles in India (last 14 days)
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search \
-  --location "India" \
-  --query "Generative AI (Junior OR Intern OR Associate OR Fresher)" \
-  --jobage 14 \
-  --limit 10 \
-  --format table
+> **Rule of thumb:** Put your source PDFs + `candidate_profile.json` inside **`documents/cv/`**. Never edit [`cv/candidate_profile.example.json`](cv/candidate_profile.example.json) or [`cv/main_example.tex`](cv/main_example.tex) with your real phone/email if you plan to push to a public fork.
 
-# Search Remote AI / LLM Engineer positions
-bun run .agents/skills/linkedin-search/cli/src/cli.ts search \
-  --location "Remote" \
-  --query "LLM Engineer" \
-  --jobage 14 \
-  --limit 10
+---
+
+## API Keys & Where to Get Them
+
+### Where to Keep Your Keys (`.env` vs. `.env.example`)
+
+- **`.env.example`** is the **public template** committed to GitHub — keep its values **empty**.
+- **`.env`** is your **private local file** (automatically excluded by [`.gitignore`](.gitignore)) — paste all your real API keys here. The backend reads keys **only** from `.env`.
+
+### Recommended Keys & Free Sign-Up Links
+
+| Variable in `.env` | Required? | Free Tier | What It Powers | Where to Get It |
+| :--- | :---: | :--- | :--- | :--- |
+| **`SERPAPI_KEY`** | Recommended | **250 searches / month** (no credit card) | Live **Indeed, Naukri, Internshala, Glassdoor, Foundit** jobs (1 credit/sync with 6h cooldown) + **Primary Recruiter / ML Lead LinkedIn lookup** (1 credit per unique company, cached forever). | [serpapi.com/manage-api-key](https://serpapi.com/manage-api-key) |
+| **`SERPAPI_MONTHLY_BUDGET`** | Optional | Default: `95` *(set `245` for 250/mo plan)* | Local safety cap so you never accidentally burn through your monthly SerpAPI quota. | Set directly in `.env` |
+| **`SERPAPI_JOB_COOLDOWN_HOURS`** | Optional | Default: `6` | Prevents repeat **Sync** clicks within 6 hours from spending extra SerpAPI credits (LinkedIn & Freehire still refresh for free). | Set directly in `.env` |
+| **`HUNTER_API_KEY`** | Optional (Fallback) | Free tier available | **Automatic fallback** for **Fetch Contacts** (Hunter.io v2 Domain Search for verified work emails). **Activates ONLY when SerpAPI credits are exhausted** (or if `SERPAPI_KEY` is blank). | [hunter.io/api_keys](https://hunter.io/api_keys) |
+| **`RAPIDAPI_KEY`** | Optional | 200 req / month (JSearch) | Alternative provider for Indeed / Google Jobs India if you prefer RapidAPI JSearch over SerpAPI. | [rapidapi.com (JSearch)](https://rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch) |
+| **`ADZUNA_APP_ID` + `ADZUNA_APP_KEY`** | Optional | 250 req / day | Secondary fallback job board API for India listings. | [developer.adzuna.com](https://developer.adzuna.com/) |
+| **`OLLAMA_BASE_URL` + `OLLAMA_MODEL`** | Optional | **100% Free & Local** | Local LLM resume rewriting (`qwen2.5:14b` default for 24 GB Apple Silicon, or `qwen3:8b` for 8–16 GB RAM). Runs completely offline. | [ollama.com/download](https://ollama.com/download) |
+| **`GOOGLE_SHEETS_CREDS` + `GOOGLE_SHEET_ID`** | Optional | Free | Mirrors the `Jobs` and `Contacts` Excel tabs to a live Google Sheet via `gspread`. Leave blank to use local CSV + `.xlsx` only. | [Google Cloud Console (Service Account)](https://console.cloud.google.com/iam-admin/serviceaccounts) |
+
+> **Zero-key mode works too:** Even with **no API keys at all**, **LinkedIn**, **Freehire**, **Remotive**, **Himalayas**, **Jobicy**, **RemoteOK**, **View JD**, **Generate Resume**, and **Download Excel (.xlsx)** all work for free.
+
+### Example `.env`
+
+```env
+# Primary jobs (Indeed/Naukri/Internshala/Glassdoor) + primary recruiter lookup
+SERPAPI_KEY=your_serpapi_key_here
+SERPAPI_MONTHLY_BUDGET=245
+SERPAPI_JOB_COOLDOWN_HOURS=6
+
+# Automatic contact fallback — activates ONLY when SerpAPI credits are exhausted
+HUNTER_API_KEY=your_hunter_api_key_here
+
+# Optional local Ollama resume tailoring
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=qwen2.5:14b
 ```
 
-#### Freehire ATS Aggregator CLI (`freehire-search`)
-Query real-time postings crawled from Greenhouse, Lever, Workday, etc., with structured seniority facets:
+### SerpAPI Credit Usage at a Glance
+
+| Action | SerpAPI Credits | Notes |
+| :--- | :---: | :--- |
+| **Sync Past 2 Days** | **1 credit** *(max once / 6h)* | LinkedIn, Freehire & remote boards cost `0`. Repeat clicks within 6h cost `0`. |
+| **View JD** | **0 credits** | SerpAPI jobs come pre-cached; LinkedIn & Freehire use free local CLIs. |
+| **Generate Resume** | **0 credits** | Uses cached/free JD + local Ollama + local Tectonic PDF build. |
+| **Fetch Contacts** | **1 credit / unique company** | Cached in `exports/contacts_cache.json`. Other jobs at the same company cost `0`. Automatically switches to Hunter.io when SerpAPI hits `0 left`. |
+
+---
+
+## How to Use the Dashboard
+
+1. **Sync Past 2 Days:** Click the top-right sync button to pull fresh 48-hour jobs across all portals, deduplicate them, and refresh `job_search_tracker.csv` + `exports/aiml_fresher_jobs.xlsx`.
+2. **Search, Filter & Sort:** Filter by keyword (Role, Company, Location), **Status**, or **Portal**, and sort by **Newest First**, **Most Relevant** (match score), or **Oldest First**.
+3. **View JD:** Click **View JD** on any row to inspect the live job description and highlighted matching skills from your profile before applying.
+4. **Generate Resume:** Click **Generate Resume** on a row to compile a tailored 2-page PDF matching that exact JD. Once built, click **PDF** to open/download it or the refresh icon to regenerate.
+5. **Apply & Track (Split Button + Separate Tabs):**
+   - Click the primary **Applied** button on any job to move it immediately from **Active Feed** into the **My Applications** tab (protecting it from the 5-day feed expiry).
+   - Click the dropdown arrow on the split button to choose **Shortlisted**, **Interview**, **Offer**, or **Rejected**.
+6. **Fetch Recruiters / Senior Employees:** Click **Fetch** on any specific row to look up Recruiters, HR, Engineering Managers, or ML Leads for that company. Click **Copy** on any email/LinkedIn URL or **View All** to open the full contacts drawer.
+7. **Download Excel (`.xlsx`):** Click **Download Excel (.xlsx)** anytime to get `exports/aiml_fresher_jobs.xlsx` with clickable job links and both `Jobs` and `Contacts` sheets.
+
+---
+
+## Terminal & AI Agent Usage
+
+### Standalone CLI Tools
+
 ```bash
-# Search Junior AI / Machine Learning roles in India
-bun run .agents/skills/freehire-search/cli/src/cli.ts search \
-  -q 'title:"AI" OR title:"Machine Learning"' \
-  --country IN \
-  --seniority junior \
-  --jobage 14 \
-  --limit 15 \
-  --format table
+# Run the 48-hour multi-portal scraper from the terminal
+python3 tools/auto_scrape_2days.py --jobage 2
 
-# Search Computer Vision & PyTorch listings
-bun run .agents/skills/freehire-search/cli/src/cli.ts search \
-  -q "Vision Transformer PyTorch" \
-  --format table
-```
+# Fetch contacts on demand for a single job_key
+python3 tools/find_contacts.py --job-key "<job_key>"
 
-### 2. Compile Resumes and Cover Letters to PDF
+# Generate a custom 2-page tailored resume PDF for a single job_key
+python3 tools/generate_resume.py --job-key "<job_key>"
 
-Compile LaTeX documents directly to PDF in 1–2 seconds:
-```bash
-# Compile a specific CV
+# Compile & verify any LaTeX resume or cover letter manually
 python3 tools/build_pdf.py cv/main_<company>_<role>.tex
+python3 tools/verify_pdf.py cv/main_<company>_<role>.pdf --pages 2 --ascii-dates
 
-# Compile a specific cover letter
-python3 tools/build_pdf.py cover_letters/cover_<company>_<role>.tex
-
-# Batch compile all CVs and cover letters in the workspace
-python3 tools/build_pdf.py --all
-```
-*Generated PDFs land beside their `.tex` source and are automatically archived into `documents/applications/<company>/`.*
-
-### 3. Deduplication & State Helpers
-
-```bash
-# Generate a canonical deduplication key for a job
-python3 tools/job_key.py --company "Company Name" --title "Role Title" --url "https://posting.url"
-
-# Filter raw candidate JSON against seen_jobs.json and job_search_tracker.csv
-python3 tools/scrape_state.py candidates --results candidates.json
-
-# Fetch a webpage safely with browser headers and robots.txt check
-python3 tools/fetch_page.py "<URL>" --text --max-chars 3000
+# Run backend & sheet tests + supply-chain security checks
+python3 -m pytest tests/test_api_and_sheets.py -v
+python3 tools/security_guards.py
 ```
 
----
+### Conversational AI Workflows (Google Antigravity / Claude Code)
 
-## Agent Workflows
+Open this workspace in **Google Antigravity** or **Claude Code** and use slash commands directly in chat:
 
-When using an AI coding agent like **Google Antigravity** or **Claude Code**, the framework operates as an intelligent pair programmer managing your entire job hunt.
-
-```
-       ┌──────────┐
-       │  /scrape │ ──► Discovers live roles & scores fit
-       └────┬─────┘
-            ▼
-       ┌──────────┐
-       │  /apply  │ ──► Tailors CV & cover letter, compiles PDF & ATS check
-       └────┬─────┘
-            ▼
-       ┌───────────┐
-       │/interview │ ──► Generates STAR talking points & mock Q&A
-       └────┬──────┘
-            ▼
-       ┌───────────┐
-       │  /outcome │ ──► Archives materials & updates tracker
-       └───────────┘
-```
-
-1. **Find New Positions:**
-   Type `/scrape` or `"Find new jobs"`. The agent searches configured portals, deduplicates against past runs, runs a quick fit check, and surfaces a prioritized shortlist with recruiter outreach links.
-2. **Apply to a Listing:**
-   Type `/apply <URL>` (or paste job description text). The agent evaluates fit against your profile, crafts a targeted CV and cover letter, runs a secondary review, compiles the PDF, and verifies ATS text readability.
-3. **Prepare for Interviews:**
-   Type `/interview` to generate interview battle-cards, company background research, and practice behavioral STAR questions for an upcoming conversation.
-
----
-
-## Command Reference
-
-| Command | Description |
-|---|---|
-| **`/setup`** | Builds or updates your candidate profile from documents, a pasted CV, or an interview. |
-| **`/scrape`** | Searches job portals, removes duplicates, and presents matches sorted by fit. |
-| **`/apply`** | Evaluates fit, then drafts, reviews, compiles, and verifies tailored CV and cover letter PDFs. |
-| **`/rank`** | Batch-scores scraped postings against your profile rubric to produce a ranked shortlist. |
-| **`/interview`** | Builds a stage-specific prep pack and conducts mock interview simulations. |
-| **`/outcome`** | Records interview stages, offers, or rejections, and archives submitted dossiers. |
-| **`/upskill`** | Identifies skill gaps across target postings and generates a personalized study roadmap. |
-| **`/html-report`** | Generates an offline, interactive HTML analytics dashboard from your application tracker. |
-| **`/gmail-sync`** | Auto-detects status updates and interview invitations from your email. |
-| **`/notion-sync`** | Publishes a read-only mirror of your application pipeline to a Notion database. |
-| **`/add-portal`** | Scaffolds a new portal search CLI skill for an additional job board in your region. |
+| Command | What It Does |
+| :--- | :--- |
+| **`/setup`** | Builds your candidate profile (`CLAUDE.md`, `01-candidate-profile.md`, `documents/cv/candidate_profile.json`) from resumes in `documents/cv/`. |
+| **`/scrape`** | Searches portals, deduplicates, scores fit, and presents a shortlist. |
+| **`/apply <URL>`** | Evaluates fit, tailors CV & cover letter, compiles PDFs, and runs ATS checks. |
+| **`/rank`** | Batch-scores scraped roles against your profile rubric. |
+| **`/interview`** | Builds stage-specific STAR talking points and runs mock interview Q&A. |
+| **`/outcome`** | Logs interview outcomes/offers and archives submitted application dossiers. |
+| **`/upskill`** | Analyzes skill gaps across target JDs and creates a study plan. |
 
 ---
 
 ## Project Structure
 
-```
+```text
 Job_search_AI/
-├── AGENTS.md                          # Thin-pointer guidelines for multi-agent support
-├── CLAUDE.md                          # Canonical candidate profile & workflow rules
-├── README.md                          # Framework documentation
-├── .agents/skills/                    # Portable job portal CLI tools
-│   ├── linkedin-search/               # LinkedIn jobs-guest search skill
-│   ├── freehire-search/               # freehire.me REST API search skill (50+ ATS platforms)
-│   ├── indeed-search/                 # Indeed search skill
-│   ├── jobbank-search/                # Akademikernes Jobbank
-│   ├── jobdanmark-search/             # Jobdanmark
-│   ├── jobindex-search/               # Jobindex
-│   └── jobnet-search/                 # Jobnet (STAR)
-├── .claude/
-│   ├── commands/                      # Slash command definitions (/apply, /scrape, /rank, etc.)
-│   └── skills/
-│       ├── job-application-assistant/ # Profiling, fit evaluation rubric, CV/letter guidelines
-│       ├── job-scraper/               # Search orchestration and search queries
-│       └── upskill/                   # Skill gap analysis engine
-├── cv/                                # ModernCV LaTeX source files
-│   └── main_example.tex               # Reference CV template
-├── cover_letters/                     # Cover letter LaTeX source files
-│   ├── cover.cls                      # Custom cover letter LaTeX document class
-│   ├── cover_example.tex              # Reference cover letter template
-│   └── OpenFonts/                     # Bundled Lato & Raleway typography
-├── tools/                             # Automation and verification utilities
-│   ├── build_pdf.py                   # Automated LaTeX-to-PDF compilation script
-│   ├── fetch_page.py                  # Webpage fetcher with robots.txt gate and browser headers
-│   ├── job_key.py                     # Canonical posting key and deduplication hasher
-│   ├── scrape_state.py                # Scraper candidate selection and atomic storage
-│   ├── rank_state.py                  # Batch ranking helper
-│   ├── verify_pdf.py                  # ATS extraction & page count validator
-│   └── install_portal_clis.py         # Automated CLI dependency installer
-└── job_search_tracker.csv             # Application tracking spreadsheet (locally ignored)
+├── api/
+│   └── main.py                         # FastAPI server (jobs, sync, contacts, JD, resume, Excel)
+├── web/                                # Next.js 15 + TypeScript + Tailwind dashboard (port 3000)
+│   └── src/
+│       ├── app/                        # App Router entrypoints
+│       ├── components/                 # Dashboard, StatusSplitButton, JdDrawer, ContactsDrawer
+│       └── lib/                        # API client & TypeScript types
+├── tools/
+│   ├── auto_scrape_2days.py            # Multi-portal 48h scraper + deduplication + JD pre-caching
+│   ├── sheet_manager.py                # CSV <-> Excel (.xlsx) <-> Google Sheets + 5-day expiry
+│   ├── find_contacts.py                # On-demand SerpAPI + Hunter.io fallback contact fetcher
+│   ├── serpapi_budget.py               # Monthly credit budget & 6-hour sync cooldown guard
+│   ├── generate_resume.py              # Exact-JD + optional Ollama strict 2-page LaTeX builder
+│   ├── build_pdf.py / verify_pdf.py    # Tectonic compiler & ATS/page-count verification
+│   ├── job_key.py / scrape_state.py    # Canonical deduplication & state helpers
+│   ├── install_portal_clis.py          # Portal CLI dependency installer
+│   └── security_guards.py              # Gitignore, permissions & supply-chain checks
+├── .agents/skills/                     # Portable Bun portal CLIs (linkedin, freehire, indeed, etc.)
+├── .claude/                            # Agent skills & slash commands (/setup, /scrape, /apply, ...)
+├── cv/
+│   ├── main_example.tex                # Public reference LaTeX CV template
+│   └── candidate_profile.example.json  # Public reference profile JSON for Generate Resume
+├── cover_letters/                      # Cover letter LaTeX class & example template
+├── documents/                          # Local personal workspace (gitignored)
+│   ├── cv/                             # Keep your source PDFs + candidate_profile.json here
+│   └── applications/                   # Archived application dossiers
+├── exports/                            # Auto-generated Excel, JD/contact caches & usage logs (gitignored)
+├── tests/test_api_and_sheets.py        # End-to-end backend, budget, fallback & resume tests
+├── .env.example                        # Public environment variable template (keep values blank)
+├── requirements.txt                    # Python dependencies
+└── README.md
 ```
 
 ---
 
 ## Privacy & Security
 
-This repository is engineered to protect your personal privacy:
-
-- **Strict Data Ignorance:** All generated application CVs (`cv/main_*.tex`), cover letters (`cover_letters/cover_*.tex`), application dossiers (`documents/applications/`), search history (`job_scraper/seen_jobs.json`), and tracker logs (`job_search_tracker.csv`) are automatically excluded in [`.gitignore`](.gitignore).
-- **Public Fork Safe:** Your personal contact information, phone numbers, and private emails remain local to your machine.
-- **Untrusted Input Defense:** External job postings and fetched webpage text pass through an integrity gate before ingestion to defend against prompt injection or malicious instructions.
+- **Secrets & Personal Files Stay Local:** `.env`, `documents/cv/**`, `documents/applications/**`, `cv/main.tex`, `cv/main_*.*`, `cover_letters/cover_*.*`, `job_search_tracker.csv`, and `exports/` are all excluded in [`.gitignore`](.gitignore) and verified by `python3 tools/security_guards.py`.
+- **Zero Hardcoded Identity:** Resume generation reads dynamically from your local `documents/cv/candidate_profile.json` and falls back to the placeholder `cv/candidate_profile.example.json` on fresh clones.
+- **Untrusted JD Defense:** External job descriptions are treated strictly as untrusted data (`tools/posting_guard.py` and XML-delimited Ollama prompts) to guard against prompt injection.
 
 ---
 
 ## License
 
 This project is licensed under the [MIT License](LICENSE).
-
-<p align="center">
-  <sub>Built for developers and engineers streamlining their career growth with agentic AI.</sub>
-</p>
