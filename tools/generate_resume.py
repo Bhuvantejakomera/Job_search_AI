@@ -335,11 +335,39 @@ def fetch_exact_jd(
 # 2. Deterministic Track + Exact JD Keyword Matching
 # ---------------------------------------------------------------------------
 
-def extract_matched_jd_keywords(role: str, jd_text: str, jd_skills: list[str] | None = None) -> list[str]:
+def _extract_profile_keywords(profile: dict[str, Any] | None) -> list[tuple[str, str]]:
+    """Combine default tech keywords with dynamic tokens from the candidate's own skill_groups."""
+    combined = list(CANDIDATE_KEYWORDS)
+    if not profile:
+        return combined
+    seen_labels = {label.lower() for label, _ in combined}
+    skill_groups = profile.get("skill_groups") or {}
+    for pair in skill_groups.values():
+        if not isinstance(pair, (list, tuple)) or len(pair) < 2:
+            continue
+        raw_items = str(pair[1])
+        for token in re.split(r"[,;/]", raw_items):
+            clean = re.sub(r"\([^)]*\)", "", token).strip()
+            if len(clean) < 2 or len(clean) > 32:
+                continue
+            if clean.lower() in seen_labels:
+                continue
+            seen_labels.add(clean.lower())
+            combined.append((clean, r"\b" + re.escape(clean) + r"\b"))
+    return combined
+
+
+def extract_matched_jd_keywords(
+    role: str,
+    jd_text: str,
+    jd_skills: list[str] | None = None,
+    *,
+    profile: dict[str, Any] | None = None,
+) -> list[str]:
     """Intersect exact JD text + structured skills against verified candidate skills."""
     haystack = " ".join([role or "", jd_text or "", " ".join(jd_skills or [])])
     matched: list[str] = []
-    for label, pattern in CANDIDATE_KEYWORDS:
+    for label, pattern in _extract_profile_keywords(profile):
         if re.search(pattern, haystack, re.IGNORECASE):
             matched.append(label)
     return matched
@@ -389,7 +417,7 @@ def select_track_content(
     conflict_pairs: list[list[str]] = prof.get("mutually_exclusive_projects") or []
 
     safe_role = _latex_escape(role.strip()) if role.strip() else "AI/ML Engineer"
-    matched_keywords = extract_matched_jd_keywords(role, jd_text, jd_skills)
+    matched_keywords = extract_matched_jd_keywords(role, jd_text, jd_skills, profile=prof)
     jd_lower = f"{role} {jd_text} {' '.join(jd_skills or [])}".lower()
 
     track_cfg = tracks_cfg.get(track) or tracks_cfg.get("genai") or {}
@@ -456,6 +484,7 @@ def select_track_content(
         "summary": summary,
         "skill_keys": base_skills,
         "skills": [(skill_groups[k][0], skill_groups[k][1]) for k in base_skills],
+        "experience_heading": str(prof.get("experience_heading") or "INTERNSHIPS").strip(),
         "internship_keys": base_internships,
         "internships": [dict(internships[k]) for k in base_internships],
         "project_keys": base_projects,
@@ -708,6 +737,7 @@ def render_resume_tex(content: dict[str, Any]) -> str:
         project_blocks.append(block)
     projects_tex = "\n\n\\vspace{7pt}\n".join(project_blocks)
 
+    experience_heading = str(content.get("experience_heading") or "INTERNSHIPS").strip()
     cert_lines = "\n".join(f"    \\item {c}" for c in content["certifications"])
 
     return rf"""\documentclass[letterpaper,9.5pt]{{extarticle}}
@@ -781,8 +811,8 @@ def render_resume_tex(content: dict[str, Any]) -> str:
 \end{{tabularx}}
 }}
 
-% ==================== INTERNSHIPS ====================
-\section*{{INTERNSHIPS}}
+% ==================== INTERNSHIPS / EXPERIENCE ====================
+\section*{{{experience_heading}}}
 {internships_tex}
 
 \newpage

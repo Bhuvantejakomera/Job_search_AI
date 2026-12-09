@@ -61,33 +61,30 @@
 | **Tectonic** *(auto-handled)* | Fast standalone LaTeX-to-PDF compiler (no 5 GB TeX Live install needed) | Installed automatically or via `brew install tectonic` / Tectonic release binary |
 | **[Ollama](https://ollama.com)** *(Optional)* | Local LLM resume bullet tailoring (falls back to deterministic JD keyword tailoring if offline) | Install Ollama, then `ollama pull qwen2.5:14b` (or `qwen3:8b`) |
 
-### 2. Clone & Install Dependencies
+### 2. Clone & Run One-Command Setup
 
 ```bash
 git clone https://github.com/Bhuvantejakomera/Job_search_AI.git
 cd Job_search_AI
-
-# Install Python backend & utility dependencies
-python3 -m pip install -r requirements.txt
-
-# Install portal search CLI dependencies (LinkedIn, Freehire, Indeed, etc.)
-python3 tools/install_portal_clis.py
-
-# Install Next.js dashboard dependencies
-cd web && bun install && cd ..
+python3 tools/setup_workspace.py
 ```
 
-### 3. Configure `.env` & Your Resume Profile
+`tools/setup_workspace.py` automatically installs Python packages, portal CLIs, Next.js frontend dependencies, standalone **Tectonic** (for 2-page PDF resumes), and creates your private `.env` file.
 
-```bash
-# 1. Create your private .env file from the template (never commit .env!)
-cp .env.example .env
+### 3. Drop Your Current CVs & Build Your Profile (1 Prompt or 1 Command)
 
-# 2. Create your private candidate profile for the 2-page resume generator
-cp cv/candidate_profile.example.json documents/cv/candidate_profile.json
-```
-
-Fill in your API keys in `.env` (see [API Keys & Where to Get Them](#api-keys--where-to-get-them)) and your verified details in `documents/cv/candidate_profile.json` (see [Where to Keep Your Resumes](#where-to-keep-your-resumes)).
+1. Put all your existing resume files (`.pdf`, `.docx`, `.txt`, `.md`, or `.tex`) into **`documents/cv/`**.
+2. Build your profile in **one step** (same clean 2-page Deep Navy + Roboto resume template automatically applied):
+   - **Option A — Antigravity / Claude Code Chat *(Fastest)*:** Open the folder in Antigravity or Claude Code and send this single prompt:
+     ```text
+     Build my profile from the resumes in documents/cv
+     ```
+     The agent extracts every resume in `documents/cv/`, populates `documents/cv/candidate_profile.json` + `CLAUDE.md` + `01-candidate-profile.md` (zero fabrication), sets your target roles/location, and compiles + verifies your 2-page `cv/main.pdf`.
+   - **Option B — Terminal *(with local Ollama running)*:**
+     ```bash
+     python3 tools/build_profile.py
+     ```
+3. *(Optional)* Add your API keys inside **`.env`** (see [API Keys & Where to Get Them](#api-keys--where-to-get-them)).
 
 ### 4. Start the Dashboard (2 Terminals)
 
@@ -192,6 +189,14 @@ OLLAMA_MODEL=qwen2.5:14b
 ### Standalone CLI Tools
 
 ```bash
+# One-command workspace bootstrap (Python deps + portal CLIs + web deps + Tectonic + .env)
+python3 tools/setup_workspace.py
+
+# Extract / build / validate your personal profile from resumes in documents/cv/
+python3 tools/build_profile.py --extract
+python3 tools/build_profile.py
+python3 tools/build_profile.py --validate
+
 # Run the 48-hour multi-portal scraper from the terminal
 python3 tools/auto_scrape_2days.py --jobage 2
 
@@ -238,6 +243,8 @@ Job_search_AI/
 │       ├── components/                 # Dashboard, StatusSplitButton, JdDrawer, ContactsDrawer
 │       └── lib/                        # API client & TypeScript types
 ├── tools/
+│   ├── setup_workspace.py              # One-command installer (deps + CLIs + Tectonic + .env)
+│   ├── build_profile.py                # Multi-resume extractor, Ollama profile builder & validator
 │   ├── auto_scrape_2days.py            # Multi-portal 48h scraper + deduplication + JD pre-caching
 │   ├── sheet_manager.py                # CSV <-> Excel (.xlsx) <-> Google Sheets + 5-day expiry
 │   ├── find_contacts.py                # On-demand SerpAPI + Hunter.io fallback contact fetcher

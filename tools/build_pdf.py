@@ -20,14 +20,19 @@ TECTONIC = ROOT / "tools" / "bin" / "tectonic"
 
 
 def check_compiler() -> str:
-    """Find tectonic or system xelatex/lualatex."""
+    """Find tectonic (bundled or PATH) or system xelatex/lualatex."""
     if TECTONIC.is_file() and os.access(TECTONIC, os.X_OK):
         return str(TECTONIC)
+    if shutil.which("tectonic"):
+        return shutil.which("tectonic") or "tectonic"
     if shutil.which("xelatex"):
         return "xelatex"
     if shutil.which("lualatex"):
         return "lualatex"
-    sys.exit("Error: No LaTeX compiler found. Neither tools/bin/tectonic nor xelatex are available.")
+    sys.exit(
+        "Error: No LaTeX compiler found. Run `python3 tools/setup_workspace.py` to install "
+        "standalone tectonic into tools/bin/tectonic (or install tectonic/xelatex)."
+    )
 
 
 def compile_tex(tex_path: Path, compiler: str) -> Path | None:

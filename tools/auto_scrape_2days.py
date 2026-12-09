@@ -170,13 +170,47 @@ def _run_bun_cli(bun_bin: str, cli_path: Path, args: list[str], timeout: int = 4
     return [r for r in results if isinstance(r, dict)], warning
 
 
-def _is_relevant_fresher_aiml(title: str) -> bool:
-    """Keep AI/ML/Data roles while filtering out clearly senior-only titles."""
+def _load_search_preferences() -> dict[str, Any]:
+    """Read optional `search_preferences` from `documents/cv/candidate_profile.json`."""
+    prof_path = ROOT / "documents" / "cv" / "candidate_profile.json"
+    if not prof_path.is_file():
+        return {}
+    try:
+        data = json.loads(prof_path.read_text(encoding="utf-8"))
+        prefs = data.get("search_preferences")
+        return prefs if isinstance(prefs, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _build_role_signal_regex(prefs: dict[str, Any]) -> re.Pattern[str]:
+    roles = [str(r).strip() for r in (prefs.get("target_roles") or []) if str(r).strip()]
+    if not roles:
+        return _AIML_SIGNAL_RE
+    # Also include individual distinctive multi-letter terms from target_roles
+    tokens: list[str] = []
+    for role in roles:
+        tokens.append(re.escape(role))
+        for word in re.findall(r"[A-Za-z][A-Za-z0-9+#.-]{2,}", role):
+            if word.lower() not in {"engineer", "developer", "intern", "junior", "fresher", "associate", "trainee", "graduate", "specialist", "analyst", "manager"}:
+                tokens.append(re.escape(word))
+    if not tokens:
+        return _AIML_SIGNAL_RE
+    return re.compile(r"\b(" + "|".join(dict.fromkeys(tokens)) + r")\b", re.IGNORECASE)
+
+
+def _is_relevant_fresher_aiml(title: str, prefs: dict[str, Any] | None = None) -> bool:
+    """Keep target-domain roles while filtering out senior-only titles when `exclude_senior` is enabled."""
     t = (title or "").strip()
     if not t:
         return False
-    if not _AIML_SIGNAL_RE.search(t):
+    p = prefs or {}
+    role_re = _build_role_signal_regex(p) if p.get("target_roles") else _AIML_SIGNAL_RE
+    if not role_re.search(t):
         return False
+    exclude_senior = p.get("exclude_senior", True)
+    if not exclude_senior:
+        return True
     # Allow if it explicitly mentions junior/intern/fresher, or if it has no senior markers
     if _JUNIOR_SIGNAL_RE.search(t):
         return True
@@ -185,16 +219,24 @@ def _is_relevant_fresher_aiml(title: str) -> bool:
     return True
 
 
-def _estimate_fit(title: str) -> str:
+def _estimate_fit(title: str, prefs: dict[str, Any] | None = None) -> str:
     t = (title or "").strip()
-    if _AIML_SIGNAL_RE.search(t) and _JUNIOR_SIGNAL_RE.search(t):
+    p = prefs or {}
+    role_re = _build_role_signal_regex(p) if p.get("target_roles") else _AIML_SIGNAL_RE
+    if role_re.search(t) and _JUNIOR_SIGNAL_RE.search(t):
         return "high"
-    if _AIML_SIGNAL_RE.search(t):
+    if role_re.search(t):
         return "medium"
     return "low"
 
 
-def _normalize_portal_hit(raw: dict[str, Any], portal: str, today: str) -> dict[str, Any] | None:
+def _normalize_portal_hit(
+    raw: dict[str, Any],
+    portal: str,
+    today: str,
+    *,
+    prefs: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
     title = (raw.get("title") or "").strip()
     company = (raw.get("company") or "").strip()
     url = (raw.get("url") or "").strip()
@@ -204,7 +246,7 @@ def _normalize_portal_hit(raw: dict[str, Any], portal: str, today: str) -> dict[
             url = f"https://freehire.me/jobs/{slug}"
     if not title or not company or not url:
         return None
-    if not _is_relevant_fresher_aiml(title):
+    if not _is_relevant_fresher_aiml(title, prefs):
         return None
 
     posted = (raw.get("date") or raw.get("posted_date") or today)
@@ -213,7 +255,8 @@ def _normalize_portal_hit(raw: dict[str, Any], portal: str, today: str) -> dict[
     else:
         posted = today
 
-    location = (raw.get("location") or "India").strip() or "India"
+    default_loc = str((prefs or {}).get("location") or "India").strip() or "India"
+    location = (raw.get("location") or default_loc).strip() or default_loc
     return {
         "title": title,
         "company": company,
@@ -224,7 +267,7 @@ def _normalize_portal_hit(raw: dict[str, Any], portal: str, today: str) -> dict[
         "first_seen": today,
         "posted_date": posted,
         "deadline": None,
-        "fit": _estimate_fit(title),
+        "fit": _estimate_fit(title, prefs),
         "status": "new",
     }
 
@@ -381,6 +424,13 @@ def collect_portal_jobs(
     per sync with a 6-hour cooldown guard to conserve the 100/month free quota.
     """
     load_dotenv(ROOT / ".env", override=True)
+    prefs = _load_search_preferences()
+    location = str(prefs.get("location") or "India").strip() or "India"
+    country_code = str(prefs.get("country_code") or "IN").strip().upper() or "IN"
+    target_roles = [str(r).strip() for r in (prefs.get("target_roles") or []) if str(r).strip()]
+    seniority_terms = [str(s).strip() for s in (prefs.get("seniority_terms") or []) if str(s).strip()]
+    freehire_category = str(prefs.get("freehire_category") or "ml_ai").strip()
+
     bun_bin = find_bun()
     today = date.today().isoformat()
     all_hits: list[dict[str, Any]] = []
@@ -399,124 +449,143 @@ def collect_portal_jobs(
     warnings: list[str] = []
     jd_prefill: dict[str, dict[str, Any]] = {}
 
-    queries: list[tuple[str, Path, list[str]]] = [
-        # LinkedIn (10 results per page; pages 1-2 across 3 targeted India fresher/intern/junior AI/ML queries)
-        (
-            "LinkedIn",
-            LINKEDIN_CLI,
-            [
-                "search",
-                "--location",
-                "India",
-                "--query",
-                '"AI Engineer" OR "Machine Learning Engineer" (Fresher OR Intern OR Junior OR Associate)',
-                "--jobage",
-                str(jobage),
-                "--page",
-                "1",
-                "--limit",
-                str(limit_per_query),
-                "--format",
-                "json",
-            ],
-        ),
-        (
-            "LinkedIn",
-            LINKEDIN_CLI,
-            [
-                "search",
-                "--location",
-                "India",
-                "--query",
-                '"AI Engineer" OR "Machine Learning Engineer" (Fresher OR Intern OR Junior OR Associate)',
-                "--jobage",
-                str(jobage),
-                "--page",
-                "2",
-                "--limit",
-                str(limit_per_query),
-                "--format",
-                "json",
-            ],
-        ),
-        (
-            "LinkedIn",
-            LINKEDIN_CLI,
-            [
-                "search",
-                "--location",
-                "India",
-                "--query",
-                '"Generative AI" OR "LLM" (Intern OR Junior OR Fresher)',
-                "--jobage",
-                str(jobage),
-                "--page",
-                "1",
-                "--limit",
-                str(limit_per_query),
-                "--format",
-                "json",
-            ],
-        ),
-        (
-            "LinkedIn",
-            LINKEDIN_CLI,
-            [
-                "search",
-                "--location",
-                "India",
-                "--query",
-                '"Data Scientist" OR "Computer Vision" OR "NLP" (Intern OR Junior OR Fresher)',
-                "--jobage",
-                str(jobage),
-                "--page",
-                "1",
-                "--limit",
-                str(limit_per_query),
-                "--format",
-                "json",
-            ],
-        ),
-        # Freehire (broad India ml_ai + AI/ML keyword queries; senior/lead/manager filtered out locally)
-        (
-            "Freehire",
-            FREEHIRE_CLI,
-            [
-                "search",
-                "--category",
-                "ml_ai",
-                "--country",
-                "IN",
-                "--jobage",
-                str(jobage),
-                "--limit",
-                str(max(limit_per_query, 50)),
-                "--no-description",
-                "--format",
-                "json",
-            ],
-        ),
-        (
-            "Freehire",
-            FREEHIRE_CLI,
-            [
-                "search",
-                "-q",
-                "AI OR ML OR Machine Learning OR GenAI OR LLM",
-                "--country",
-                "IN",
-                "--jobage",
-                str(jobage),
-                "--limit",
-                str(max(limit_per_query, 50)),
-                "--no-description",
-                "--format",
-                "json",
-            ],
-        ),
-    ]
+    if target_roles:
+        sen_clause = f" ({' OR '.join(seniority_terms)})" if seniority_terms else ""
+        primary_group = " OR ".join(f'"{r}"' for r in target_roles[:2])
+        secondary_group = " OR ".join(f'"{r}"' for r in target_roles[2:4]) or primary_group
+        freehire_q = " OR ".join(target_roles[:4])
+        serp_roles_clause = " OR ".join(f'"{r}"' for r in target_roles[:4])
+        serpapi_q = f"{serp_roles_clause} {' '.join(seniority_terms[:3])}".strip()
+        queries: list[tuple[str, Path, list[str]]] = [
+            ("LinkedIn", LINKEDIN_CLI, ["search", "--location", location, "--query", f"{primary_group}{sen_clause}", "--jobage", str(jobage), "--page", "1", "--limit", str(limit_per_query), "--format", "json"]),
+            ("LinkedIn", LINKEDIN_CLI, ["search", "--location", location, "--query", f"{primary_group}{sen_clause}", "--jobage", str(jobage), "--page", "2", "--limit", str(limit_per_query), "--format", "json"]),
+            ("LinkedIn", LINKEDIN_CLI, ["search", "--location", location, "--query", f"{secondary_group}{sen_clause}", "--jobage", str(jobage), "--page", "1", "--limit", str(limit_per_query), "--format", "json"]),
+            ("Freehire", FREEHIRE_CLI, ["search", "-q", freehire_q, "--country", country_code, "--jobage", str(jobage), "--limit", str(max(limit_per_query, 50)), "--no-description", "--format", "json"]),
+        ]
+        if freehire_category:
+            queries.append(
+                ("Freehire", FREEHIRE_CLI, ["search", "--category", freehire_category, "--country", country_code, "--jobage", str(jobage), "--limit", str(max(limit_per_query, 50)), "--no-description", "--format", "json"])
+            )
+    else:
+        serpapi_q = '"AI Engineer" OR "Machine Learning" OR "Generative AI" OR "ML Intern" Fresher Junior Intern'
+        queries = [
+            # LinkedIn (10 results per page; pages 1-2 across 3 targeted India fresher/intern/junior AI/ML queries)
+            (
+                "LinkedIn",
+                LINKEDIN_CLI,
+                [
+                    "search",
+                    "--location",
+                    "India",
+                    "--query",
+                    '"AI Engineer" OR "Machine Learning Engineer" (Fresher OR Intern OR Junior OR Associate)',
+                    "--jobage",
+                    str(jobage),
+                    "--page",
+                    "1",
+                    "--limit",
+                    str(limit_per_query),
+                    "--format",
+                    "json",
+                ],
+            ),
+            (
+                "LinkedIn",
+                LINKEDIN_CLI,
+                [
+                    "search",
+                    "--location",
+                    "India",
+                    "--query",
+                    '"AI Engineer" OR "Machine Learning Engineer" (Fresher OR Intern OR Junior OR Associate)',
+                    "--jobage",
+                    str(jobage),
+                    "--page",
+                    "2",
+                    "--limit",
+                    str(limit_per_query),
+                    "--format",
+                    "json",
+                ],
+            ),
+            (
+                "LinkedIn",
+                LINKEDIN_CLI,
+                [
+                    "search",
+                    "--location",
+                    "India",
+                    "--query",
+                    '"Generative AI" OR "LLM" (Intern OR Junior OR Fresher)',
+                    "--jobage",
+                    str(jobage),
+                    "--page",
+                    "1",
+                    "--limit",
+                    str(limit_per_query),
+                    "--format",
+                    "json",
+                ],
+            ),
+            (
+                "LinkedIn",
+                LINKEDIN_CLI,
+                [
+                    "search",
+                    "--location",
+                    "India",
+                    "--query",
+                    '"Data Scientist" OR "Computer Vision" OR "NLP" (Intern OR Junior OR Fresher)',
+                    "--jobage",
+                    str(jobage),
+                    "--page",
+                    "1",
+                    "--limit",
+                    str(limit_per_query),
+                    "--format",
+                    "json",
+                ],
+            ),
+            # Freehire (broad India ml_ai + AI/ML keyword queries; senior/lead/manager filtered out locally)
+            (
+                "Freehire",
+                FREEHIRE_CLI,
+                [
+                    "search",
+                    "--category",
+                    "ml_ai",
+                    "--country",
+                    "IN",
+                    "--jobage",
+                    str(jobage),
+                    "--limit",
+                    str(max(limit_per_query, 50)),
+                    "--no-description",
+                    "--format",
+                    "json",
+                ],
+            ),
+            (
+                "Freehire",
+                FREEHIRE_CLI,
+                [
+                    "search",
+                    "-q",
+                    "AI OR ML OR Machine Learning OR GenAI OR LLM",
+                    "--country",
+                    "IN",
+                    "--jobage",
+                    str(jobage),
+                    "--limit",
+                    str(max(limit_per_query, 50)),
+                    "--no-description",
+                    "--format",
+                    "json",
+                ],
+            ),
+        ]
 
-    # Credit-wise Indeed / Google Jobs India query:
+    # Credit-wise Indeed / Google Jobs query:
     # When using SERPAPI_KEY (without RAPIDAPI_KEY), run ONLY ONE combined high-yield query
     # and enforce the 6-hour cooldown + monthly safety budget so credits are never wasted!
     using_serpapi = bool((os.getenv("SERPAPI_KEY") or "").strip()) and not bool((os.getenv("RAPIDAPI_KEY") or "").strip())
@@ -530,9 +599,9 @@ def collect_portal_jobs(
                     [
                         "search",
                         "--location",
-                        "India",
+                        location,
                         "--query",
-                        '"AI Engineer" OR "Machine Learning" OR "Generative AI" OR "ML Intern" Fresher Junior Intern',
+                        serpapi_q,
                         "--jobage",
                         str(jobage),
                         "--limit",
@@ -552,9 +621,9 @@ def collect_portal_jobs(
                 [
                     "search",
                     "--location",
-                    "India",
+                    location,
                     "--query",
-                    "AI ML Engineer Fresher Intern Junior",
+                    serpapi_q if target_roles else "AI ML Engineer Fresher Intern Junior",
                     "--jobage",
                     str(jobage),
                     "--limit",
@@ -574,7 +643,7 @@ def collect_portal_jobs(
         for raw in raw_hits:
             # Tag SerpAPI/JSearch results with their real Indian publisher (Naukri, Indeed, Internshala, Glassdoor)
             effective_portal = (raw.get("publisher") or portal_label).strip() or portal_label
-            norm_hit = _normalize_portal_hit(raw, effective_portal, today)
+            norm_hit = _normalize_portal_hit(raw, effective_portal, today, prefs=prefs)
             if norm_hit:
                 all_hits.append(norm_hit)
                 portal_counts[effective_portal] = portal_counts.get(effective_portal, 0) + 1

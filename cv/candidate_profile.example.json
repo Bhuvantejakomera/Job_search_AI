@@ -10,6 +10,15 @@
   },
   "degree_headline": "AI/ML Graduate targeting Machine Learning and Generative AI roles",
   "cert_highlight": "Experienced in shipping reproducible Python and cloud-ready AI systems.",
+  "experience_heading": "INTERNSHIPS",
+  "search_preferences": {
+    "location": "India",
+    "country_code": "IN",
+    "target_roles": ["AI Engineer", "Machine Learning Engineer", "Generative AI Engineer", "Data Scientist"],
+    "seniority_terms": ["Fresher", "Intern", "Junior", "Associate"],
+    "freehire_category": "ml_ai",
+    "exclude_senior": true
+  },
   "education": [
     ["M.Tech in AI \\& ML", "Example Institute of Technology", "Example University", "2027", "8.90 / 10", "Full-time"],
     ["B.Tech in Computer Science", "Example Engineering College", "Example University", "2024", "8.20 / 10", "Full-time"],

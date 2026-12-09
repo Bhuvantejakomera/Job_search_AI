@@ -1,18 +1,27 @@
-%% Example CV - [YOUR_NAME]
-%% Comprehensive overview of all competencies, experience, and achievements.
-%% Use as a master reference when tailoring role-specific CVs.
+%% Master Reference CV Template - Job_search_AI
+%% Canonical 2-page Deep Navy (#1B365D) + Roboto technical resume template.
+%% Compile with: python3 tools/build_pdf.py cv/main.tex
 %%
-%% Compile with: tools/bin/tectonic main_example.tex (or xelatex/lualatex)
+%% To generate your personal `cv/main.tex` automatically from resumes in `documents/cv/`:
+%%   1. Drop your resume PDF(s) into `documents/cv/`
+%%   2. In Antigravity / Claude Code chat, say: "Build my profile from the resumes in documents/cv"
+%%      OR run: python3 tools/build_profile.py
 
-\documentclass[letterpaper,10pt]{article}
-\usepackage[margin=0.5in]{geometry}
+\documentclass[letterpaper,9.5pt]{extarticle}
+\usepackage[top=0.48in, bottom=0.48in, left=0.55in, right=0.55in]{geometry}
 \usepackage{titlesec}
 \usepackage{xcolor}
 \usepackage{tabularx}
+\usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 \usepackage{fancyhdr}
 \usepackage[sfdefault]{roboto}
+
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{muted}{HTML}{475569}
+\definecolor{rulegray}{HTML}{CBD5E1}
+\definecolor{ink}{HTML}{111827}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -22,104 +31,121 @@
 \urlstyle{same}
 \raggedbottom
 \raggedright
-\setlength{\tabcolsep}{4pt}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{5pt}
 
-% Section format: clean, bold, uppercase with black horizontal rule
-\titleformat{\section}{\vspace{-4pt}\large\bfseries\raggedright}{}{0em}{}[\color{black}\titlerule \vspace{-4pt}]
-
-% Bullet styling
-\setlist[itemize]{leftmargin=12pt, label={\small\textbullet}, noitemsep, topsep=1pt}
+% Section headings: Deep Navy bold uppercase with crisp thin light-slate rule underneath
+\titleformat{\section}{\vspace{6pt}\color{navy}\normalsize\bfseries\raggedright}{}{0em}{}[\vspace{-7pt}\color{rulegray}\rule{\textwidth}{0.6pt}\vspace{2pt}]
+\titlespacing*{\section}{0pt}{6pt}{4pt}
 
 \begin{document}
 
+% ==================== HEADER ====================
 \begin{center}
-    {\Huge \textbf{[FIRST] [LAST]}} \\ \vspace{3pt}
-    \small [+XX XXXXXXXXXX] \quad$|$\quad
-    \href{mailto:your.email@example.com}{\underline{your.email@example.com}} \quad$|$\quad
-    \href{https://linkedin.com/in/your-profile}{\underline{LinkedIn}} \quad$|$\quad
-    \href{https://github.com/your-username}{\underline{GitHub}}
+    {\fontsize{22}{26}\selectfont\bfseries\color{navy}YOUR FULL NAME} \\[5pt]
+    {\small\color{muted}
+        +91-9000000000 \;\textbullet\;
+        \href{mailto:your.email@example.com}{your.email@example.com} \;\textbullet\;
+        \href{https://www.linkedin.com/in/your-profile}{linkedin.com/in/your-profile} \;\textbullet\;
+        \href{https://github.com/your-username}{github.com/your-username}
+    }
 \end{center}
 
-\vspace{-4pt}
+\vspace{-2pt}
+
+% ==================== SUMMARY ====================
 \section*{SUMMARY}
-\small{[A 2-3 sentence overview of your background, primary domain expertise, technical competencies, and the value you deliver to engineering teams.]}
+\small [2--3 concise sentences summarizing your degree/background, primary technical specialization, hands-on project or internship impact, and target engineering roles.]
 
+% ==================== TECHNICAL SKILLS ====================
 \section*{TECHNICAL SKILLS}
-\vspace{-2pt}
-\begin{minipage}[t]{0.49\textwidth}
-\begin{itemize}[leftmargin=10pt, noitemsep, topsep=0pt]
-    \item \textbf{[Primary Domain]}: [Skills, frameworks, libraries, domain keywords]
-    \item \textbf{[Secondary Domain]}: [Skills, frameworks, libraries, domain keywords]
-    \item \textbf{[Data / Retrieval]}: [Vector DBs, search engines, query optimization]
+\begin{itemize}[leftmargin=12pt, label={\small\textbullet}, itemsep=2.5pt, topsep=1pt, parsep=0pt]
+    \small
+    \item \textbf{Generative AI \& LLMs:} RAG, LLM Evaluation, Transformers, Hugging Face, Ollama, Prompt Engineering
+    \item \textbf{Machine Learning \& AI:} PyTorch, Scikit-learn, Deep Learning, NLP, Computer Vision, OpenCV
+    \item \textbf{Information Retrieval:} FAISS, Dense Vector Retrieval, Re-ranking, Hybrid Search
+    \item \textbf{Programming Languages:} Python, SQL, TypeScript, JavaScript, C++, Bash
+    \item \textbf{Frameworks \& APIs:} FastAPI, Django, Next.js, React, Node.js, REST APIs
+    \item \textbf{Deployment \& Tools:} Docker, Git, GitHub, Linux CLI, Gradio, Cloud Fundamentals
+    \item \textbf{Databases:} PostgreSQL, MySQL, SQLAlchemy
 \end{itemize}
-\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}
-\begin{itemize}[leftmargin=10pt, noitemsep, topsep=0pt]
-    \item \textbf{Programming Languages}: [Language 1, Language 2, Language 3, SQL]
-    \item \textbf{Frameworks \& APIs}: [FastAPI, Django, React, REST APIs]
-    \item \textbf{Databases}: [PostgreSQL, MySQL, MongoDB]
-    \item \textbf{Cloud \& DevOps}: [AWS, Azure, Docker, Git, Linux CLI]
-\end{itemize}
-\end{minipage}
 
-\vspace{4pt}
+% ==================== EDUCATION DETAILS ====================
 \section*{EDUCATION DETAILS}
-\vspace{-2pt}
 {\small
-\begin{tabularx}{\textwidth}{|p{2.6cm}|X|X|c|c|c|}
-\hline
-\textbf{Course Name} & \textbf{Institute Name} & \textbf{University Name} & \textbf{Year of Passing} & \textbf{Score Details (\%/CGPA)} & \textbf{Course Type} \\ \hline
-[Master's Degree] & [Institute Name] & [University Name] & [Year] & [GPA / Score] & Full-time \\ \hline
-[Bachelor's Degree] & [Institute Name] & [University Name] & [Year] & [GPA / Score] & Full-time \\ \hline
-[High School / 12th] & [Junior College / School] & [Board Name] & [Year] & [Score] & Full-time \\ \hline
-[Class 10th] & [Secondary School] & [Board Name] & [Year] & [Score] & Full-time \\ \hline
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{@{}p{2.5cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X c c c@{}}
+\toprule
+\textbf{Course Name} & \textbf{Institute Name} & \textbf{University Name} & \textbf{\begin{tabular}[t]{@{}c@{}}Year of\\Passing\end{tabular}} & \textbf{\begin{tabular}[t]{@{}c@{}}Score Details\\(\%/CGPA)\end{tabular}} & \textbf{\begin{tabular}[t]{@{}c@{}}Course\\Type\end{tabular}} \\
+\midrule
+M.Tech in AI \& ML & Example Institute of Technology & Example University & 2027 & 8.90 / 10 & Full-time \\
+B.Tech in Computer Science & Example Engineering College & Example University & 2024 & 8.20 / 10 & Full-time \\
+Class 12th (Higher Secondary) & Example Junior College & State Board & 2020 & 90.0\% & Full-time \\
+Class 10th (Secondary) & Example High School & State Board & 2018 & 95.0\% & Full-time \\
+\bottomrule
 \end{tabularx}
 }
 
+% ==================== INTERNSHIPS ====================
+\section*{INTERNSHIPS}
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \textbf{AI / ML Research Intern} & \textcolor{muted}{\small MAY 2025 - JUL 2025} \\
+    \textit{\textcolor{muted}{\small Example AI Research Lab}} &
+\end{tabular*}
+\vspace{-2pt}
+\begin{itemize}[leftmargin=12pt, label={\textcolor{ink}{--}}, itemsep=2pt, topsep=2pt, parsep=0pt]
+    \item Designed and benchmarked a Retrieval-Augmented Generation (RAG) question-answering pipeline using dense embeddings and open-weight LLMs.
+    \item Built automated evaluation harnesses to track groundedness, latency, and retrieval precision across test datasets.
+\end{itemize}
+
+\vspace{6pt}
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \textbf{Data Analytics Intern} & \textcolor{muted}{\small 2024} \\
+    \textit{\textcolor{muted}{\small Example Analytics Pvt. Ltd.}} &
+\end{tabular*}
+\vspace{-2pt}
+\begin{itemize}[leftmargin=12pt, label={\textcolor{ink}{--}}, itemsep=2pt, topsep=2pt, parsep=0pt]
+    \item Performed data cleaning, feature engineering, and exploratory analysis using Python, Pandas, and SQL.
+    \item Built interactive KPI dashboards to surface weekly operational metrics for product stakeholders.
+\end{itemize}
+
+\newpage
+
+% ==================== PROJECTS ====================
 \section*{PROJECTS}
-\vspace{-2pt}
-\noindent\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
-\textbf{[Project Title 1 --- Core Technology Subtitle]} & \small{[Year]}
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \textbf{Open-Domain RAG Evaluation Benchmark} & \textcolor{muted}{\small 2026} \\
 \end{tabular*}
-\vspace{-4pt}
-\begin{itemize}[leftmargin=12pt, label={--}, noitemsep, topsep=1pt]
-    \item Engineered [system description] solving [specific challenge] using \textbf{[Key Technologies]}.
-    \item Designed [component or pipeline], improving [latency/accuracy/throughput metric] by \textbf{[X\%]}.
-    \item Built [feature or integration] and tested performance using [evaluation benchmarks].
+\vspace{-3pt}
+\begin{itemize}[leftmargin=12pt, label={\textcolor{ink}{--}}, itemsep=2.5pt, topsep=2pt, parsep=0pt]
+    \item Engineered an end-to-end RAG evaluation harness using \textbf{Python, FAISS, Ollama, and dense embeddings} over 10k+ benchmark queries.
+    \item Implemented hybrid retrieval with cross-encoder re-ranking and automated LLM-as-a-Judge groundedness scoring.
+    \item Built a CLI dashboard to inspect retrieval hit rate, MRR, and token-level F1 metrics per experiment.
 \end{itemize}
 
-\vspace{2pt}
-\noindent\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
-\textbf{[Project Title 2 --- Core Technology Subtitle]} & \small{[Year - Present]}
+\vspace{7pt}
+\noindent\begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
+    \textbf{Multimodal Vision-Language Report Generator} & \textcolor{muted}{\small 2025} \\
 \end{tabular*}
-\vspace{-4pt}
-\begin{itemize}[leftmargin=12pt, label={--}, noitemsep, topsep=1pt]
-    \item Developed [system description] using \textbf{[Technologies]} for [target application].
-    \item Implemented [algorithm/module], achieving [quantitative metric result].
-    \item Deployed model inference via [API/interactive interface] for real-time user testing.
+\vspace{-3pt}
+\begin{itemize}[leftmargin=12pt, label={\textcolor{ink}{--}}, itemsep=2.5pt, topsep=2pt, parsep=0pt]
+    \item Trained a multimodal image-to-text pipeline in \textbf{PyTorch} pairing a \textbf{Vision Transformer (ViT)} encoder with a transformer decoder.
+    \item Evaluated generated outputs using \textbf{BLEU, ROUGE-L, and BERTScore} across multi-label classification targets.
+    \item Deployed an interactive inference demo using \textbf{Gradio} for real-time qualitative inspection.
 \end{itemize}
 
-\section*{EXPERIENCE \& INTERNSHIPS}
-\vspace{-2pt}
-\noindent\begin{tabular*}{\textwidth}{l@{\extracolsep{\fill}}r}
-\textbf{[Role Title 1]} & \small{[Dates]} \\
-\textit{\small [Company Name]} & \textit{\small [Location / Remote]}
-\end{tabular*}
-\vspace{-4pt}
-\begin{itemize}[leftmargin=12pt, label={--}, noitemsep, topsep=1pt]
-    \item Developed and maintained [system/service] using \textbf{[Technologies]}, processing [scale/volume].
-    \item Collaborated with cross-functional teams to deliver [feature], resulting in [impact metric].
-\end{itemize}
-
+% ==================== CERTIFICATIONS ====================
 \section*{CERTIFICATIONS}
-\vspace{-2pt}
-\begin{itemize}[leftmargin=12pt, label={\small\textbullet}, noitemsep, topsep=1pt]
-    \item [Certification Name 1 --- Issuing Body]
-    \item [Certification Name 2 --- Issuing Body]
+\begin{itemize}[leftmargin=12pt, label={\small\textbullet}, itemsep=3pt, topsep=1pt, parsep=0pt]
+    \small
+    \item Cloud Fundamentals Certification
+    \item Machine Learning Specialization
+    \item Data Analytics \& Visualization
 \end{itemize}
 
+% ==================== LANGUAGES ====================
 \section*{LANGUAGES}
-\vspace{-2pt}
-\noindent [Language 1 (Proficiency), Language 2 (Proficiency), Language 3 (Proficiency)]
+\small English
 
 \end{document}

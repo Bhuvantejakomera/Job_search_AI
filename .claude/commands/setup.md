@@ -382,8 +382,14 @@ Personalise the contact line and the signature inside the file's LaTeX template:
 ### 7. Update `07-interview-prep.md` *(Path B and C; skip if Path A populated it)*
 Create STAR examples from their actual experience (at least 3-4 examples). Path A leaves STAR stubs under "## STAR Candidates (Complete Manually)" rather than full examples; if any stubs are present, mention them in Step 4 so the user knows to flesh them out.
 
-### 8. Update `cv/main_example.tex`
-Replace placeholder personal data with their actual name, contact info, and add their education and most recent experience entries.
+### 8. Generate `documents/cv/candidate_profile.json` and `cv/main.tex` (Dashboard Resume Generator)
+Write the candidate's verified structured inventory to `documents/cv/candidate_profile.json` (gitignored) following the exact schema in `cv/candidate_profile.example.json` (including `identity`, `degree_headline`, `experience_heading`, `search_preferences`, `education`, `skill_groups`, `core_internships`, `internships`, `projects`, `tracks`, `certifications`, and `languages`). Do NOT overwrite `cv/candidate_profile.example.json` or `cv/main_example.tex` with personal data.
+
+Then run:
+```bash
+python3 tools/build_profile.py --validate
+```
+This validates `documents/cv/candidate_profile.json`, renders `cv/main.tex` using the canonical 2-page Deep Navy (`#1B365D`) + Roboto template, compiles `cv/main.pdf`, and verifies it fits cleanly on 2 pages.
 
 ### 9. Generate `.claude/skills/job-scraper/search-queries.md`
 Replace all placeholder tokens in the search queries file with the user's actual information from Section 9 (or the equivalent follow-up questions in Path A's Step A7):

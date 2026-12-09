@@ -21,6 +21,7 @@ if str(TOOLS) not in sys.path:
 
 import api.main as api_main  # noqa: E402
 import auto_scrape_2days  # noqa: E402
+import build_profile  # noqa: E402
 import find_contacts  # noqa: E402
 import generate_resume  # noqa: E402
 import serpapi_budget  # noqa: E402
@@ -652,6 +653,47 @@ class JobSearchBackendTests(unittest.TestCase):
             self.assertEqual(mock_serp_429.call_count, 1)
             self.assertEqual(mock_hunter_429.call_count, 1)
             self.assertEqual(r_429_fb["contacts"][0]["email"], "hr@company.com")
+
+    def test_turnkey_profile_builder_and_custom_search_preferences(self) -> None:
+        # 1. Verify scan_all_resumes extracts text + contact hints from a user's CV
+        cv_folder = Path(self.tmp.name) / "friend_cvs"
+        cv_folder.mkdir(parents=True, exist_ok=True)
+        (cv_folder / "ananya_resume.txt").write_text(
+            "Ananya Verma\n"
+            "+91 9876543210 | ananya.verma@example.com | linkedin.com/in/ananya-verma | github.com/ananyav\n"
+            "B.Tech CSE - IIIT Hyderabad (2025)\n"
+            "Skills: Python, FastAPI, React, TypeScript, PostgreSQL, Docker\n",
+            encoding="utf-8",
+        )
+        scan = build_profile.scan_all_resumes(cv_folder)
+        self.assertEqual(scan["files"], ["ananya_resume.txt"])
+        self.assertEqual(scan["contact_hints"]["email"], "ananya.verma@example.com")
+        self.assertEqual(scan["contact_hints"]["github_label"], "github.com/ananyav")
+
+        # 2. Verify schema validation rejects placeholder name and accepts real profile
+        example_prof = json.loads((ROOT / "cv" / "candidate_profile.example.json").read_text(encoding="utf-8"))
+        self.assertTrue(any("YOUR FULL NAME" in e for e in build_profile.validate_profile_dict(example_prof)))
+
+        friend_prof = json.loads(json.dumps(example_prof))
+        friend_prof["identity"]["name"] = "ANANYA VERMA"
+        friend_prof["experience_heading"] = "EXPERIENCE"
+        self.assertEqual(build_profile.validate_profile_dict(friend_prof), [])
+
+        # 3. Verify render_and_compile_master_cv compiles cleanly to 2 pages with canonical template
+        out_tex = Path(self.tmp.name) / "main_friend.tex"
+        compiled = build_profile.render_and_compile_master_cv(friend_prof, tex_path=out_tex)
+        self.assertTrue(compiled["ok"])
+        self.assertEqual(compiled["pages"], 2)
+        tex_source = out_tex.read_text(encoding="utf-8")
+        self.assertIn(r"\definecolor{navy}{HTML}{1B365D}", tex_source)
+        self.assertIn(r"\section*{EXPERIENCE}", tex_source)
+        self.assertIn("ANANYA VERMA", tex_source)
+
+        # 4. Verify auto_scrape_2days respects custom non-AI/ML search_preferences
+        sde_prefs = {"target_roles": ["Backend Engineer", "Full Stack Developer"], "exclude_senior": True}
+        self.assertTrue(auto_scrape_2days._is_relevant_fresher_aiml("Junior Backend Engineer", sde_prefs))
+        self.assertFalse(auto_scrape_2days._is_relevant_fresher_aiml("Senior Backend Engineer", sde_prefs))
+        self.assertFalse(auto_scrape_2days._is_relevant_fresher_aiml("Account Executive", sde_prefs))
 
 
 if __name__ == "__main__":
